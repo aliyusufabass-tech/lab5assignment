@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>REST Countries</title>
+</head>
+<body>
+
+    <h1>Country Information</h1>
+
+    <input type="text" id="countryInput" placeholder="Enter country name">
+    <button id="searchBtn">Search</button>
+
+    <div id="result"></div>
+
+    <script>
+        const input = document.getElementById("countryInput");
+        const button = document.getElementById("searchBtn");
+        const result = document.getElementById("result");
+
+        button.addEventListener("click", () => {
+            const countryName = input.value.trim();
+
+            fetch(`https://restcountries.com/v3.1/name/${countryName}`)
+                .then(response => {
+                    if (!response.ok) {
+                        throw new Error("Country not found");
+                    }
+                    return response.json();
+                })
+                .then(data => {
+                    const country = data[0];
+
+                    const currency = Object.values(country.currencies)[0].name;
+                    const languages = Object.values(country.languages).join(", ");
+
+                    result.innerHTML = `
+                        <h2>${country.name.common}</h2>
+                        <p><strong>Capital:</strong> ${country.capital[0]}</p>
+                        <p><strong>Region:</strong> ${country.region}</p>
+                        <p><strong>Population:</strong> ${country.population.toLocaleString()}</p>
+                        <p><strong>Currency:</strong> ${currency}</p>
+                        <p><strong>Languages:</strong> ${languages}</p>
+                        <img src="${country.flags.png}" alt="Flag" width="200">
+                    `;
+                })
+                .catch(error => {
+                    result.innerHTML = `<p>${error.message}</p>`;
+                });
+        });
+    </script>
+
+</body>
+</html>
